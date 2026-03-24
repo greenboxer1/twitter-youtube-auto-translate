@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --text: #f1f5f9;
+    }
+    body {
+      width: 260px;
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: sans-serif;
+    }
+    h2 { font-size: 14px; margin: 0 0 16px; color: var(--accent); text-align: center; letter-spacing: 1px; }
+    .platform-card {
+      background: var(--card);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #334155;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; }
+    .controls { display: flex; align-items: center; gap: 12px; }
+    label { font-size: 13px; font-weight: 500; }
+    
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    input[type="color"] { border: none; width: 24px; height: 24px; padding: 0; background: none; cursor: pointer; }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 2px solid #334155; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h2>TRANSLATOR SETTINGS</h2>
+  
+  <div class="platform-card">
+    <div class="row">
+      <label>X.com (Twitter)</label>
+      <div class="controls">
+        <input type="color" id="colorX">
+        <input type="checkbox" id="enableX">
+      </div>
+    </div>
+  </div>
+
+  <div class="platform-card">
+    <div class="row">
+      <label>YouTube</label>
+      <div class="controls">
+        <input type="color" id="colorYT">
+        <input type="checkbox" id="enableYT">
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
