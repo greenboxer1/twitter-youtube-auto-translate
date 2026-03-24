@@ -13,7 +13,7 @@ function updateGlobalStyles() {
       padding-top: 6px !important;
       border-top: 1px solid rgba(128, 128, 128, 0.15) !important;
       color: ${color} !important;
-      font-size: inherit !important; /* Наследуем размер оригинала */
+      font-size: inherit !important;
       line-height: inherit !important;
       display: block !important;
       opacity: 0.9;
@@ -23,7 +23,8 @@ function updateGlobalStyles() {
 
 chrome.storage.sync.get({
   enableX: true, enableYT: true,
-  colorX: '#808080', colorYT: '#aaaaaa'
+  colorX: '#808080', colorYT: '#aaaaaa',
+  targetLang: 'en'
 }, (items) => {
   settings = items;
   updateGlobalStyles();
@@ -35,6 +36,8 @@ chrome.storage.onChanged.addListener((changes) => {
     settings[key] = changes[key].newValue;
   }
   updateGlobalStyles();
+  // If target language changed, we might want to re-translate
+  // For now, it will apply to all newly loaded/detected posts
   findAndTranslate();
 });
 
@@ -59,13 +62,15 @@ function injectTranslation(element) {
 
   element.setAttribute('data-translated', 'processing');
 
-  chrome.runtime.sendMessage({ type: "translate", text: originalText }, (response) => {
+  chrome.runtime.sendMessage({ 
+    type: "translate", 
+    text: originalText,
+    targetLang: settings.targetLang 
+  }, (response) => {
     if (response && response.success) {
       const translationDiv = document.createElement('div');
       translationDiv.className = 'custom-translation-block';
       translationDiv.innerText = response.translation;
-
-      // Вставляем внутрь, чтобы не терять контекст стилей родителя
       element.appendChild(translationDiv);
       element.setAttribute('data-translated', 'true');
     } else {
@@ -77,14 +82,10 @@ function injectTranslation(element) {
 const findAndTranslate = () => {
   const isX = window.location.hostname.includes('x.com');
   const isYT = window.location.hostname.includes('youtube.com');
-
   let selectors = [];
   if (isX && settings.enableX) selectors.push('[data-testid="tweetText"]:not([data-translated])');
   if (isYT && settings.enableYT) selectors.push('#content-text:not([data-translated])');
-  
-  if (selectors.length) {
-    document.querySelectorAll(selectors.join(', ')).forEach(injectTranslation);
-  }
+  if (selectors.length) document.querySelectorAll(selectors.join(', ')).forEach(injectTranslation);
 };
 
 const observer = new MutationObserver(() => {
